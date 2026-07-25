@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Rate Box Calculator</title>
+<meta name="description" content="Dynamic corrugated box rate calculator for 3/5/7/9-ply boards" />
+<meta name="theme-color" content="#0b0d12" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="icon" href="icons/icon-192.png" />
+<link rel="apple-touch-icon" href="icons/icon-192.png" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Rate Box" />
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+<header class="app-header">
+  <div class="header-row">
+    <h1>📦 Rate Box Calculator</h1>
+    <button id="installBtn" class="btn btn-ghost hidden" type="button">Install App</button>
+  </div>
+  <p class="subtitle">Dynamic box costing for 3 / 5 / 7 / 9-ply corrugated board</p>
+</header>
+
+<main>
+
+  <!-- Shared Box Dimensions -->
+  <section class="card" id="dims-card">
+    <h2>Box Dimensions <span class="hint">(mm — shared across all board types)</span></h2>
+    <div class="grid-3">
+      <label>Length
+        <input type="number" id="dim-length" inputmode="decimal" step="any" />
+      </label>
+      <label>Width
+        <input type="number" id="dim-width" inputmode="decimal" step="any" />
+      </label>
+      <label>Height
+        <input type="number" id="dim-height" inputmode="decimal" step="any" />
+      </label>
+    </div>
+    <div class="grid-1" style="margin-top:.6rem">
+      <label>Quantity <span class="hint">(no. of boxes, for batch total)</span>
+        <input type="number" id="qty" inputmode="numeric" step="1" min="1" />
+      </label>
+    </div>
+  </section>
+
+  <!-- Summary: all sheets, one screen -->
+  <section class="card" id="summary-card">
+    <h2>Price Summary <span class="hint">(live, all board types)</span></h2>
+    <div class="summary-grid" id="summary-grid"><!-- filled by JS --></div>
+  </section>
+
+  <!-- Per-sheet detail accordions -->
+  <section id="sheets-container"><!-- filled by JS --></section>
+
+  <!-- Actions -->
+  <section class="card actions-card">
+    <h2>Export</h2>
+    <div class="actions-row">
+      <button id="downloadCsvBtn" class="btn btn-primary" type="button">⬇ Download Report (CSV)</button>
+      <button id="printBtn" class="btn btn-ghost" type="button">🖨 Print / Save PDF</button>
+      <button id="resetBtn" class="btn btn-danger" type="button">↺ Reset to Defaults</button>
+    </div>
+  </section>
+
+  <section class="card notes-card">
+    <details>
+      <summary>ℹ️ Notes on this calculator</summary>
+      <ul>
+        <li>Formulas are converted directly from the source Excel workbook (Length/Width/Height → Deckal &amp; Cutting size → per-layer BS, Weight, Paper Cost, Conversion Cost, Wastage → Total Cost).</li>
+        <li>Fixed a copy-fill bug in the original sheet where a couple of middle flute rows referenced the next row's Rate/Kg instead of their own — numerically identical to the original as long as adjoining rows share the same rate, but now safe to edit independently.</li>
+        <li>The 3-ply sheet's "Profit" column referenced an incorrect range and had no rate cell, so it always computed ₹0. It's been replaced with a working <strong>Profit %</strong> input (applied to material subtotal), defaulted to 0 so existing totals are unchanged until you set it.</li>
+        <li>The 3-ply sheet had no Conversion Cost/Kg input in the original (blank cell = ₹0). It's now an editable field, defaulted to 0 to match the original output.</li>
+        <li>Freight and Paper Printing were per-row in Excel (all zero); here they're single per-box add-on costs per sheet for simplicity.</li>
+        <li>All inputs autosave to this device. Use "Reset to Defaults" to restore the original Excel values.</li>
+      </ul>
+    </details>
+  </section>
+
+</main>
+
+<footer class="app-footer">
+  <p>Works offline once loaded · Add to Home Screen for app-like use</p>
+</footer>
+
+<template id="layer-row-template">
+  <div class="layer-card">
+    <div class="layer-title"></div>
+    <div class="layer-inputs grid-4">
+      <label>BF <input type="number" step="any" data-field="bf" /></label>
+      <label>GSM <input type="number" step="any" data-field="gsm" /></label>
+      <label>Take-up <input type="number" step="any" data-field="takeUp" /></label>
+      <label>Rate/Kg (₹) <input type="number" step="any" data-field="rate" /></label>
+    </div>
+    <div class="layer-outputs">
+      <span>BS <b data-out="bs"></b></span>
+      <span>Weight (kg) <b data-out="weight"></b></span>
+      <span>Paper Cost <b data-out="paperCost"></b></span>
+      <span>Conversion <b data-out="conversionCost"></b></span>
+      <span>Wastage <b data-out="wastage"></b></span>
+      <span class="row-total">Row Total <b data-out="rowTotal"></b></span>
+    </div>
+  </div>
+</template>
+
+<script src="app.js"></script>
+</body>
+</html>
